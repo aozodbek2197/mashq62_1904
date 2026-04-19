@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>12. Expense Tracker</title>
+  <style>
+    body { font-family: Arial; padding: 20px; background: #f4f4f4; }
+    .container { max-width: 700px; margin: auto; background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    input, select, button { padding: 10px; margin: 8px 0; width: 100%; border-radius: 6px; border: 1px solid #ccc; }
+    button { background: #e74c3c; color: white; cursor: pointer; border: none; }
+    ul { list-style: none; padding: 0; }
+    li { padding: 12px; background: #f9f9f9; margin: 8px 0; border-radius: 6px; display: flex; justify-content: space-between; }
+    .total { font-size: 22px; font-weight: bold; text-align: center; margin: 20px 0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Xarajatlar Kuzatuvchisi</h1>
+    
+    <input type="text" id="desc" placeholder="Tavsif (masalan: Ovqat)">
+    <input type="number" id="amount" placeholder="Miqdor (so'm)">
+    <select id="category">
+      <option value="Ovqat">Ovqat</option>
+      <option value="Transport">Transport</option>
+      <option value="Internet">Internet</option>
+      <option value="Boshqa">Boshqa</option>
+    </select>
+    <button onclick="addExpense()">Qo‘shish</button>
+
+    <div class="total">Jami: <span id="total">0</span> so‘m</div>
+    <ul id="list"></ul>
+  </div>
+
+  <script>
+    let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+    function render() {
+      const list = document.getElementById('list');
+      list.innerHTML = '';
+      let sum = 0;
+
+      expenses.forEach((exp, index) => {
+        sum += parseFloat(exp.amount);
+        const li = document.createElement('li');
+        li.innerHTML = `
+          ${exp.desc} (${exp.category}) 
+          <strong>${parseFloat(exp.amount).toLocaleString()} so‘m</strong>
+          <button onclick="deleteExpense(${index})" style="background:red;color:white;border:none;padding:5px 10px;">O‘chirish</button>
+        `;
+        list.appendChild(li);
+      });
+
+      document.getElementById('total').textContent = sum.toLocaleString();
+      localStorage.setItem('expenses', JSON.stringify(expenses));
+    }
+
+    function addExpense() {
+      const desc = document.getElementById('desc').value;
+      const amount = document.getElementById('amount').value;
+      const category = document.getElementById('category').value;
+
+      if (!desc || !amount) return alert("Tavsif va miqdorni kiriting!");
+
+      expenses.push({ desc, amount, category });
+      render();
+
+      document.getElementById('desc').value = '';
+      document.getElementById('amount').value = '';
+    }
+
+    function deleteExpense(index) {
+      expenses.splice(index, 1);
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
